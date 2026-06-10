@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BriefME</title>
+  <link rel="stylesheet" href="/src/ui/window/window.css">
+  <link rel="stylesheet" href="/src/styles.css">
+</head>
+<body>
+
+<div id="pretty-window">
+  <div id="pretty-titlebar" data-draggable="true">
+    <span id="pretty-icon" class="icon-placeholder"><img src="/images/icon.png" style="width: 25px; height: auto;"></span>
+    <span id="pretty-title">BriefME</span>
+    <div id="pretty-controls" data-draggable="false">
+      <button class="pk-btn pk-btn--minimize" id="pk-minimize" title="Minimize">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      </button>
+      <button class="pk-btn pk-btn--maximize" id="pk-maximize" title="Maximize">
+        <svg id="pk-max-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="5" y="5" width="14" height="14" rx="1"/></svg>
+        <svg id="pk-restore-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" style="display:none;"><rect x="8" y="4" width="12" height="12" rx="1"/><path d="M4 8v12h12"/></svg>
+      </button>
+      <button class="pk-btn pk-btn--close" id="pk-close" title="Close">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div id="pretty-content">
+    <div class="app-layout">
+      <aside class="sidebar" id="sidebar"></aside>
+      <main class="main-content" id="main-content"></main>
+    </div>
+  </div>
+
+  <div id="pretty-statusbar">
+    <div class="pk-status-left"><span class="pk-status-dot"></span><span id="pk-status-text">READY</span></div>
+    <div class="pk-status-right"><span>BriefME v1.0</span></div>
+  </div>
+</div>
+
+<script>
+  function tauriCall(cmd) {
+    if (window.__TAURI__?.core?.invoke) return window.__TAURI__.core.invoke(cmd);
+    if (window.__TAURI_INTERNALS__?.invoke) return window.__TAURI_INTERNALS__.invoke(cmd);
+    return Promise.reject('Tauri not available');
+  }
+  document.addEventListener('DOMContentLoaded', () => {
+    const minBtn = document.getElementById('pk-minimize');
+    const maxBtn = document.getElementById('pk-maximize');
+    const closeBtn = document.getElementById('pk-close');
+    const maxIcon = document.getElementById('pk-max-icon');
+    const restoreIcon = document.getElementById('pk-restore-icon');
+    const titlebar = document.getElementById('pretty-titlebar');
+
+    if (minBtn) minBtn.addEventListener('click', (e) => { e.stopPropagation(); tauriCall('plugin:window|minimize'); });
+    if (maxBtn) maxBtn.addEventListener('click', async (e) => {
+      e.stopPropagation();
+      const isMax = await tauriCall('plugin:window|is_maximized');
+      if (isMax) {
+        await tauriCall('plugin:window|unmaximize');
+        if (maxIcon) maxIcon.style.display = '';
+        if (restoreIcon) restoreIcon.style.display = 'none';
+      } else {
+        await tauriCall('plugin:window|maximize');
+        if (maxIcon) maxIcon.style.display = 'none';
+        if (restoreIcon) restoreIcon.style.display = '';
+      }
+    });
+    if (closeBtn) closeBtn.addEventListener('click', (e) => { e.stopPropagation(); tauriCall('plugin:window|close'); });
+    if (titlebar) titlebar.addEventListener('dblclick', (e) => { if (!e.target.closest('button')) maxBtn?.click(); });
+    tauriCall('plugin:window|is_maximized').then(isMax => {
+      if (maxIcon && restoreIcon) {
+        maxIcon.style.display = isMax ? 'none' : '';
+        restoreIcon.style.display = isMax ? '' : 'none';
+      }
+    }).catch(() => {});
+  });
+</script>
+
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>
