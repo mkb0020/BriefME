@@ -1,3 +1,5 @@
+// ProjectEditor.js
+
 import { el, escapeHtml } from '../utils/domHelpers.js';
 import { flashStatus } from '../utils/domHelpers.js';
 import TodoList from './TodoList.js';
@@ -24,6 +26,7 @@ export default class ProjectEditor {
         </div>
         <div class="editor-actions">
           <button class="holo-btn" id="import-btn">📂 Import MD</button>
+          <button class="holo-btn" id="template-btn">📋 Template</button>
           <button class="holo-btn" id="save-btn">💾 Save</button>
           <button class="holo-btn holo-btn--success" id="preview-btn">👁️ Preview</button>
           <button class="holo-btn" id="export-btn">📄 Export MD</button>
@@ -72,6 +75,7 @@ export default class ProjectEditor {
     niceContainer.appendChild(niceComponent.el);
 
     this.el.querySelector('#import-btn').addEventListener('click', () => this.importFromMarkdown());
+    this.el.querySelector('#template-btn').addEventListener('click', () => this.downloadTemplate());
     this.el.querySelector('#save-btn').addEventListener('click', () => this.saveAndStay());
     this.el.querySelector('#preview-btn').addEventListener('click', () => this.saveAndPreview());
     this.el.querySelector('#export-btn').addEventListener('click', () => this.exportToFile());
@@ -138,5 +142,16 @@ export default class ProjectEditor {
       console.error('Import failed:', err);
       flashStatus('❌ Import failed: ' + err.message);
     }
+  }
+
+  async downloadTemplate() {
+    const { generateTemplate } = await import('../utils/templateExport.js');
+    const filePath = await save({
+      filters: [{ name: 'Markdown', extensions: ['md'] }],
+      defaultPath: 'briefme_template.md'
+    });
+    if (!filePath) return;
+    await writeTextFile(filePath, generateTemplate());
+    flashStatus('📋 Template downloaded!');
   }
 }
