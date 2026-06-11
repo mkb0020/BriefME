@@ -1,4 +1,5 @@
-import { el } from '../utils/domHelpers.js';
+import { el, escapeHtml } from '../utils/domHelpers.js';
+import { flashStatus } from '../utils/domHelpers.js';
 
 export default class IdeaEditor {
   constructor({ idea, onSave }) {
@@ -25,6 +26,16 @@ export default class IdeaEditor {
       </div>
     `;
     this.el.querySelector('#save-idea-btn').addEventListener('click', () => this.save());
+
+    this._keyHandler = (e) => {
+      const mod = e.ctrlKey || e.metaKey;
+      if (mod && e.key.toLowerCase() === 's') {
+        e.preventDefault();
+        this.save();
+        flashStatus('✓ Saved');
+      }
+    };
+    window.addEventListener('keydown', this._keyHandler);
   }
 
   save() {
@@ -35,6 +46,8 @@ export default class IdeaEditor {
     };
     this.onSave(updated);
   }
-}
 
-function escapeHtml(str) { return (str || '').replace(/[&<>]/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;' }[m])); }
+  destroy() {
+    window.removeEventListener('keydown', this._keyHandler);
+  }
+}

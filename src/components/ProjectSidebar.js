@@ -1,4 +1,4 @@
-import { el } from '../utils/domHelpers.js';
+import { el, escapeHtml } from '../utils/domHelpers.js';
 import { confirm } from '@tauri-apps/plugin-dialog';
 
 export default class ProjectSidebar {
@@ -20,6 +20,7 @@ export default class ProjectSidebar {
       const item = el('div', { class: `project-item ${proj.id === currentId ? 'active' : ''}` });
       item.innerHTML = `
         <span class="project-name">${escapeHtml(proj.name)}</span>
+        <span class="status-badge status-${proj.status?.toLowerCase().replace(/\s+/g, '-') || 'idea'}">${escapeHtml(proj.status || 'Idea')}</span>
         <button class="delete-project" data-id="${proj.id}" title="Delete">✕</button>
       `;
       item.addEventListener('click', (e) => {
@@ -42,5 +43,3 @@ export default class ProjectSidebar {
     this.el.querySelector('#new-project-btn').addEventListener('click', onNew);
   }
 }
-
-function escapeHtml(str) { return str.replace(/[&<>]/g, function(m) { if (m === '&') return '&amp;'; if (m === '<') return '&lt;'; if (m === '>') return '&gt;'; return m; }); }

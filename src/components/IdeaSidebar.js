@@ -1,4 +1,4 @@
-import { el } from '../utils/domHelpers.js';
+import { el, escapeHtml } from '../utils/domHelpers.js';
 import { confirm } from '@tauri-apps/plugin-dialog';
 
 export default class IdeaSidebar {
@@ -40,5 +40,3 @@ export default class IdeaSidebar {
     this.el.querySelector('#new-idea-btn').addEventListener('click', onNew);
   }
 }
-
-function escapeHtml(str) { return (str || '').replace(/[&<>]/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;' }[m])); }

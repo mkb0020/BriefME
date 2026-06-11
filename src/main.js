@@ -5,6 +5,7 @@ import ExportPanel from './components/ExportPanel.js';
 import IdeaSidebar from './components/IdeaSidebar.js';
 import IdeaEditor from './components/IdeaEditor.js';
 import { uuid } from './utils/uuid.js';
+import { flashStatus } from './utils/domHelpers.js';
 
 class BriefMEApp {
   constructor() {
@@ -94,18 +95,18 @@ class BriefMEApp {
     this.renderTabs();
     if (this.activeTab === 'projects') {
       this.renderProjectSidebar();
-      if (this.store.projects.length > 0) {
-        this.selectProject(this.store.projects[0].id);
-      } else {
-        await this.createNewProject();
-      }
+      const restoreId = this.currentProjectId && this.store.getProject(this.currentProjectId)
+        ? this.currentProjectId
+        : this.store.projects[0]?.id;
+      if (restoreId) this.selectProject(restoreId);
+      else await this.createNewProject();
     } else {
       this.renderIdeaSidebar();
-      if (this.store.ideas.length > 0) {
-        this.selectIdea(this.store.ideas[0].id);
-      } else {
-        await this.createNewIdea();
-      }
+      const restoreId = this.currentIdeaId && this.store.getIdea(this.currentIdeaId)
+        ? this.currentIdeaId
+        : this.store.ideas[0]?.id;
+      if (restoreId) this.selectIdea(restoreId);
+      else await this.createNewIdea();
     }
   }
 
@@ -196,7 +197,7 @@ class BriefMEApp {
 
   async deleteProject(id) {
     if (this.store.projects.length === 1) {
-      alert('Cannot delete the last project. Create a new one first.');
+      flashStatus('⚠️ Cannot delete the last project.');
       return;
     }
     this.store.projects = this.store.projects.filter(p => p.id !== id);
@@ -218,6 +219,7 @@ class BriefMEApp {
   }
 
   renderIdeaEditor(idea) {
+    if (this._currentIdeaEditor) this._currentIdeaEditor.destroy();
     const main = document.getElementById('main-content');
     const editor = new IdeaEditor({
       idea,
@@ -226,6 +228,7 @@ class BriefMEApp {
         this.renderIdeaSidebar();
       }
     });
+    this._currentIdeaEditor = editor;
     main.innerHTML = '';
     main.appendChild(editor.el);
   }
@@ -244,7 +247,7 @@ class BriefMEApp {
 
   async deleteIdea(id) {
     if (this.store.ideas.length === 1) {
-      alert('Cannot delete the last idea. Create a new one first.');
+      flashStatus('⚠️ Cannot delete the last idea.');
       return;
     }
     this.store.ideas = this.store.ideas.filter(i => i.id !== id);

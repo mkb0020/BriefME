@@ -1,4 +1,5 @@
 import { el } from '../utils/domHelpers.js';
+import { flashStatus } from '../utils/domHelpers.js';
 import { generateMarkdown } from '../utils/markdownExport.js';
 import { writeTextFile } from '@tauri-apps/plugin-fs';
 import { save } from '@tauri-apps/plugin-dialog';
@@ -37,7 +38,7 @@ export default class ExportPanel {
 
   async copyToClipboard(text) {
     await navigator.clipboard.writeText(text);
-    alert('Raw Markdown copied to clipboard!');
+    flashStatus('📋 Copied to clipboard!');
   }
 
   async saveToFile(text) {
@@ -47,7 +48,7 @@ export default class ExportPanel {
     });
     if (filePath) {
       await writeTextFile(filePath, text);
-      alert(`Brief saved to ${filePath}`);
+      flashStatus('💾 Brief exported!');
     }
   }
 }

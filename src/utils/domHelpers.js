@@ -11,3 +11,15 @@ export function el(tag, attrs = {}, ...children) {
   });
   return element;
 }
+
+export function escapeHtml(str) {
+  return (str || '').replace(/[&<>]/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[m]));
+}
+
+export function flashStatus(msg, duration = 2000) {
+  const el = document.getElementById('pk-status-text');
+  if (!el) return;
+  const prev = el.textContent;
+  el.textContent = msg;
+  setTimeout(() => { el.textContent = prev; }, duration);
+}
